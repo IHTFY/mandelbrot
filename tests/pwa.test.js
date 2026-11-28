@@ -68,3 +68,8 @@ test('a tap or key during the launch only skips it, and a touch\'s click is eate
   assert.match(html, /removeEventListener\('pointerdown', swallow, true\)/);
   assert.match(html, /removeEventListener\('keydown', swallow, true\)/);
 });
+
+test('a lone click during the launch only skips it', () => {
+  assert.match(html, /addEventListener\('click', swallow, true\)/);
+  assert.match(html, /removeEventListener\('click', swallow, true\)/);
+});

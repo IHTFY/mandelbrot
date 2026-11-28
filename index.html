@@ -51,7 +51,7 @@
         }
         root.classList.add('launching');
         let animations = [];
-        // While the copy shows, a tap or key only skips it: nothing behind it reacts.
+        // While the copy shows, a tap, key, or click only skips it: nothing behind it reacts.
         const swallow = (event) => {
           event.preventDefault();
           event.stopImmediatePropagation();
@@ -86,11 +86,14 @@
           clearTimeout(fallback);
           removeEventListener('pointerdown', swallow, true);
           removeEventListener('keydown', swallow, true);
+          removeEventListener('click', swallow, true);
           root.classList.remove('launching');
           document.getElementById('launch')?.remove();
         };
         addEventListener('pointerdown', swallow, true);
         addEventListener('keydown', swallow, true);
+        // A screen reader activates a control with a click alone.
+        addEventListener('click', swallow, true);
         // The view never stays hidden behind the copy if the page fails to call launchExit.
         const fallback = setTimeout(end, 4000);
         // play(overlay) starts the exit and returns its Web Animations.
