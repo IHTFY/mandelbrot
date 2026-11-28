@@ -51,7 +51,9 @@
         }
         root.classList.add('launching');
         let animations = [];
-        // While the copy shows, a tap or key only skips it: nothing behind it reacts.
+        // Drops the click guard of the last press; a new press replaces it.
+        let disarm = () => {};
+        // While the copy shows, a tap, key, or click only skips it: nothing behind it reacts.
         const swallow = (event) => {
           event.preventDefault();
           event.stopImmediatePropagation();
@@ -59,6 +61,8 @@
           // A mouse press loses its click when the copy goes, so nothing is left to eat there.
           if (event.type === 'pointerdown' && event.isPrimary && event.button === 0 && event.pointerType !== 'mouse') {
             // The 1 s limit counts from the release, not the press, so a long hold stays covered.
+            // The last press's timer must not later drop the guard this press arms.
+            disarm();
             let timer;
             const spare = () => {
               clearTimeout(timer);
@@ -75,6 +79,7 @@
             // A drag ends without a click, so the next press must not meet a guard left over.
             addEventListener('pointerdown', spare, true);
             addEventListener('pointerup', lifted, true);
+            disarm = spare;
           }
           animations.forEach((a) => a.finish());
         };
@@ -86,11 +91,14 @@
           clearTimeout(fallback);
           removeEventListener('pointerdown', swallow, true);
           removeEventListener('keydown', swallow, true);
+          removeEventListener('click', swallow, true);
           root.classList.remove('launching');
           document.getElementById('launch')?.remove();
         };
         addEventListener('pointerdown', swallow, true);
         addEventListener('keydown', swallow, true);
+        // A screen reader activates a control with a click alone.
+        addEventListener('click', swallow, true);
         // The view never stays hidden behind the copy if the page fails to call launchExit.
         const fallback = setTimeout(end, 4000);
         // play(overlay) starts the exit and returns its Web Animations.
