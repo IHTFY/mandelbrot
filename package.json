@@ -7,9 +7,19 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "test": "node --test"
+    "lint": "eslint . && knip",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm test"
   },
   "devDependencies": {
-    "knip": "6.52.0"
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "globals": "17.15.0",
+    "knip": "6.52.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }
