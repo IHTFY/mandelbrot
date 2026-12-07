@@ -1,4 +1,4 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #ISSUE
+// @ts-nocheck -- existing strict-lint exception, tracked in #32
 import assert from 'node:assert/strict';
 import { setMaxListeners } from 'node:events';
 import { beforeEach, test } from 'node:test';

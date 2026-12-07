@@ -1,4 +1,4 @@
-// @ts-nocheck -- existing strict-lint exception, tracked in #ISSUE
+// @ts-nocheck -- existing strict-lint exception, tracked in #32
 // Deep-zoom Mandelbrot renderer: WebGL2 perturbation with a high-precision
 // reference orbit, after the methods in Kalles Fraktaler 2+ and Fraktaler 3
 // (https://mathr.co.uk/kf/kf.html, https://fraktaler.mathr.co.uk/).
