@@ -1,7 +1,15 @@
 {
+  "name": "mandelbrot",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "test": "node --test"
+  },
+  "devDependencies": {
+    "knip": "6.52.0"
   }
 }
