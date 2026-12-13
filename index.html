@@ -74,7 +74,7 @@
             const lifted = (up) => {
               if (up.pointerId === event.pointerId) timer = setTimeout(spare, 1000);
             };
-            addEventListener('click', eat, { capture: true, once: true });
+            addEventListener('click', eat, true);
             addEventListener('pointercancel', spare);
             // A drag ends without a click, so the next press must not meet a guard left over.
             addEventListener('pointerdown', spare, true);
@@ -84,6 +84,9 @@
           animations.forEach((a) => a.finish());
         };
         const eat = (event) => {
+          // A key or a screen reader clicks with no pointer behind it (detail 0): that is new input.
+          if (!event.detail) return;
+          removeEventListener('click', eat, true);
           event.preventDefault();
           event.stopImmediatePropagation();
         };
