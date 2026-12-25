@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 // Anything the fake context creates, stamped with the context it was made in.
@@ -210,6 +212,14 @@ async function loadPage() {
   await import(`../mandelbrot.js?${String(copies++)}`);
   return page;
 }
+
+// The tests below import the script as a module, which also accepts code a <script> tag rejects.
+test('the page script parses as the classic script index.html loads', () => {
+  const source = readFileSync(new URL('../mandelbrot.js', import.meta.url), 'utf8');
+  // Parses without running: CommonJS rejects `import` and `export` as a classic script does.
+  const { status, stderr } = spawnSync(process.execPath, ['--input-type=commonjs', '--check', '-'], { input: source, encoding: 'utf8' });
+  assert.equal(status, 0, stderr);
+});
 
 test('a lost context comes back in place, on the same view', async () => {
   const page = await loadPage();
