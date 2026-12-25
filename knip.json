@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["mandelbrot.js", "ads.js", "reference-worker.js", "sw.js"],
+  "ignore": ["perturbed.js", "scratch.js", "script.js"]
+}
