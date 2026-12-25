@@ -23,6 +23,9 @@
   ],
   "exclude": [
     ".local",
-    "node_modules"
+    "node_modules",
+    "perturbed.js",
+    "scratch.js",
+    "script.js"
   ]
 }

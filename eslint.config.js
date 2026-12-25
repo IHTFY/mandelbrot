@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   {
-    ignores: ['.local/**', 'node_modules/**'],
+    // The last three are old scripts the page no longer loads, kept unchanged.
+    ignores: ['.local/**', 'node_modules/**', 'perturbed.js', 'scratch.js', 'script.js'],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
