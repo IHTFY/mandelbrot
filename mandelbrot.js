@@ -44,8 +44,6 @@ function fail(message) {
 }
 
 if (!gl) fail("This browser doesn't support WebGL2, which this viewer needs.");
-if (!gl.getExtension("EXT_color_buffer_float"))
-  fail("This browser can't render to float textures (EXT_color_buffer_float).");
 
 // ---------------------------------------------------------------------------
 // Fixed-point helpers (value = v / 2^bits)
@@ -497,10 +495,17 @@ function program(fragment) {
   return { program: p, uniforms };
 }
 
-const iterateFast = program(iterateSource(false));
-const iterateDeep = program(iterateSource(true));
-const color = program(COLOR);
-gl.bindVertexArray(gl.createVertexArray());
+let iterateFast, iterateDeep, color;
+// Runs again after a lost context, which takes its extensions and objects with it.
+function setUpContext() {
+  if (!gl.getExtension("EXT_color_buffer_float"))
+    fail("This browser can't render to float textures (EXT_color_buffer_float).");
+  iterateFast = program(iterateSource(false));
+  iterateDeep = program(iterateSource(true));
+  color = program(COLOR);
+  gl.bindVertexArray(gl.createVertexArray());
+}
+setUpContext();
 
 function dataTexture(internal, format, width, height, data) {
   const t = gl.createTexture();
@@ -903,6 +908,7 @@ function scheduleFrame() {
 
 function frame() {
   frameScheduled = false;
+  if (contextLost) return;
   if (job && job.version !== viewVersion) {
     if (job.fence) gl.deleteSync(job.fence);
     job = null;
@@ -931,6 +937,38 @@ function sameView(v) {
   return v.re === view.re && v.im === view.im && v.bits === view.bits && v.radius === view.radius;
 }
 
+// The browser drops the context when the GPU resets or runs short of memory.
+// If a view itself brings the GPU down, restoring it would repeat without end,
+// so a second loss within RESTORE_GUARD_MS waits for the visitor to reload.
+const RESTORE_GUARD_MS = 60_000;
+let contextLost = false;
+let restoredAt = -Infinity;
+let openedPanel = false; // opened to show the message, so closed again after
+
+canvas.addEventListener("webglcontextlost", (e) => {
+  const restore = performance.now() - restoredAt > RESTORE_GUARD_MS;
+  if (restore) e.preventDefault(); // without this the browser never restores it
+  job = null;
+  finished = null;
+  setStatus(restore ? "The graphics stopped. Restoring the view…" : "The graphics stopped again. Reload the page to continue.");
+  contextLost = true;
+  // On a phone the panel starts collapsed, which hides the status line.
+  const panel = document.getElementById("panel");
+  openedPanel = panel.classList.contains("collapsed");
+  panel.classList.remove("collapsed");
+});
+
+canvas.addEventListener("webglcontextrestored", () => {
+  contextLost = false;
+  restoredAt = performance.now();
+  setUpContext();
+  if (reference) reference.texture = tableTexture(null, referenceTexels(reference.orbit));
+  blaTexture = null;
+  targets = [];
+  resize();
+  if (openedPanel) document.getElementById("panel").classList.add("collapsed");
+});
+
 // ---------------------------------------------------------------------------
 // UI
 
@@ -958,6 +996,7 @@ const info = {
 let statusIsProgress = false; // the status line shows render progress, not a search or error message
 
 function setStatus(text, progress = false) {
+  if (contextLost) return; // keep the message about it
   info.status.textContent = text;
   statusIsProgress = progress;
 }
@@ -1017,6 +1056,7 @@ document.getElementById("minibrot").addEventListener("click", () => {
   if (!workerBusy) requestReference(true);
 });
 document.getElementById("save").addEventListener("click", () => {
+  if (contextLost) return;
   drawColors();
   canvas.toBlob((blob) => {
     const a = document.createElement("a");

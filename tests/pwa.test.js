@@ -64,7 +64,8 @@ test('the launch screen copy matches the manifest background and the page calls 
 test('a tap or key during the launch only skips it, and a touch\'s click is eaten', () => {
   assert.match(html, /addEventListener\('pointerdown', swallow, true\)/);
   assert.match(html, /addEventListener\('keydown', swallow, true\)/);
-  assert.match(html, /addEventListener\('click', eat, \{ capture: true, once: true \}\)/);
+  assert.match(html, /addEventListener\('click', eat, true\)/);
+  assert.match(html, /if \(!event\.detail\) return;/);
   assert.match(html, /addEventListener\('pointerdown', spare, true\)/);
   assert.match(html, /removeEventListener\('pointerdown', swallow, true\)/);
   assert.match(html, /removeEventListener\('keydown', swallow, true\)/);
