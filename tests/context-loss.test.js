@@ -115,8 +115,8 @@ function loadPage() {
     state.lost = true;
     return element('canvas').fire('webglcontextlost');
   };
-  page.restore = () => {
-    state.lost = false;
+  page.restore = ({ lostAgain = false } = {}) => {
+    state.lost = lostAgain;
     state.generation++;
     state.floatTargets = false;
     element('canvas').fire('webglcontextrestored');
@@ -186,5 +186,18 @@ test('a second loss within a minute stops, and a later one recovers', () => {
   assert.match(page.status(), /Reload the page/);
   assert.ok(!page.collapsed(), 'the message shows on a phone');
   page.run();
+  assert.equal(page.frames.length, 0);
+});
+
+test('a context lost again during the rebuild ends on the reload message', () => {
+  const page = loadPage();
+  page.run();
+  page.lose();
+  // Lost again before the page hears about the restore: the rebuild fails, then the event arrives.
+  assert.throws(() => page.restore({ lostAgain: true }));
+  assert.ok(!page.lose().defaultPrevented);
+  page.run();
+  assert.match(page.status(), /Reload the page/);
+  assert.ok(!page.collapsed(), 'the message shows on a phone');
   assert.equal(page.frames.length, 0);
 });
